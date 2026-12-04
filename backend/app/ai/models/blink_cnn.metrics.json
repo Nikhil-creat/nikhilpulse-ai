@@ -1,0 +1,8 @@
+{
+  "data": "synthetic",
+  "holdout_samples": 4000,
+  "accuracy": 0.9752,
+  "precision": 0.9813,
+  "recall": 0.969,
+  "threshold_rule_accuracy": 0.8982
+}

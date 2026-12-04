@@ -1,0 +1,6 @@
+websockets>=14
+psutil
+pynput
+plyer
+pystray
+pillow

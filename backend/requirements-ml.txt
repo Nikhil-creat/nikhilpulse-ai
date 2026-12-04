@@ -1,0 +1,2 @@
+# Optional: enables all-MiniLM-L6-v2 embeddings (pulls PyTorch).
+sentence-transformers

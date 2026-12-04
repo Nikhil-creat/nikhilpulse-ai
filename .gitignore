@@ -1,0 +1,10 @@
+.env
+frontend/public/mediapipe
+frontend/public/models
+node_modules
+.next
+__pycache__
+*.db
+chroma_data
+.pytest_cache
+*.tsbuildinfo

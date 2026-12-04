@@ -1,0 +1,6 @@
+__pycache__
+*.db
+chroma_data
+.env
+.pytest_cache
+tests

@@ -1,4 +1,7 @@
 # Changelog
+## 4.1.0
+- AI daily briefing, adaptive break interval, timings from plain language.
+- Search metadata for the web app.
 ## 4.0.0
 - Renamed to NikhilPulse AI.
 - Temporal blink CNN (ONNX), strain forecast, anomaly detection, achievements.

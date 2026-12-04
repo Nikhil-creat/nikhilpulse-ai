@@ -8,7 +8,8 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from .. import demo, insights, timer
 from ..ai.forecast import forecast
-from ..ai.agent_orchestrator import choose_model, discover, run_agent
+from ..ai import advisor
+from ..ai.agent_orchestrator import choose_model, complete_text, discover, run_agent
 from ..ai.rag_engine import rag, sanitize
 from ..analytics import collect
 from ..config import get_settings
@@ -274,6 +275,22 @@ async def get_insights(user: User = Depends(current_user), db: AsyncSession = De
     samples = (await samples_for(db, user.id))[-3000:]
     return {**await insights.build(db, user, data), "demo": data["demo"],
             "forecast": await asyncio.to_thread(forecast, samples, state["strain"])}
+
+
+@router.get("/advisor", tags=["coach"])
+async def get_advisor(user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
+    rules = await timer.get_rules(db, user.id)
+    return advisor.adaptive_interval((await samples_for(db, user.id))[-3000:], rules.work_minutes)
+
+
+@router.post("/briefing", tags=["coach"])
+@limiter.limit("6/minute")
+async def briefing(request: Request, user: User = Depends(current_user), db: AsyncSession = Depends(get_db)):
+    data = await collect(db, user)
+    facts = advisor.briefing_facts(data, await insights.build(db, user, data))
+    written = await complete_text(advisor.briefing_messages(facts), await llm_keys(db, user))
+    text_, engine_ = written or (advisor.offline_briefing(facts), "Offline • rules")
+    return {"briefing": text_, "engine": engine_}
 
 
 @router.get("/audit", tags=["analytics"])

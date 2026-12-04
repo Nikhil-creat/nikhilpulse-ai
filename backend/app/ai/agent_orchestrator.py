@@ -1,6 +1,7 @@
 """Observer -> Planner -> Enforcer agent graph with Groq/Gemini discovery and failover."""
 import json
 import logging
+import re
 import time
 from typing import Literal
 import httpx
@@ -117,7 +118,7 @@ async def chat_completion(provider: str, key: str, model: str, messages: list, t
             r = await client.post(
                 f"{PROVIDERS[provider]['base']}/chat/completions",
                 headers={"Authorization": f"Bearer {key}"},
-                json={"model": model, "messages": messages, "tools": tools, "tool_choice": "auto"},
+                json={"model": model, "messages": messages, **({"tools": tools, "tool_choice": "auto"} if tools else {})},
             )
             r.raise_for_status()
             data = r.json()
@@ -129,15 +130,41 @@ async def chat_completion(provider: str, key: str, model: str, messages: list, t
     return data["choices"][0]["message"]
 
 
+def parse_protocol(text: str) -> dict:
+    """Read timings such as '30 minutes work and 40 second breaks' without a model."""
+    found = {}
+    if m := re.search(r"(\d{1,3})\s*-?\s*min(?:ute)?s?\s+(?:work|focus|block|sprint|session)", text):
+        found["work_minutes"] = int(m.group(1))
+    if m := re.search(r"(\d{1,3})\s*-?\s*sec(?:ond)?s?\s+(?:micro-?)?break", text):
+        found["micro_break_seconds"] = int(m.group(1))
+    return found
+
+
+async def complete_text(messages: list[dict], keys: dict) -> tuple[str, str] | None:
+    """One tool-free completion with the same provider failover as the agent."""
+    for provider in sorted(keys, key=lambda p: (not keys[p].get("pinned"), p != "groq")):
+        cfg = keys[provider]
+        try:
+            model = cfg.get("model") or choose_model(provider, await discover(provider, cfg["key"]))
+            answer = (await chat_completion(provider, cfg["key"], model, messages, [])).get("content")
+            if answer:
+                return answer, f"{provider} • {model}"
+        except Exception as exc:
+            log.warning("%s failed: %s", provider, type(exc).__name__)
+    return None
+
+
 def offline_plan(message: str, obs: dict, chunks: list[dict]) -> tuple[str, list[tuple[str, dict]]]:
     text = message.lower()
     calls: list[tuple[str, dict]] = []
     if any(w in text for w in ("stretch", "routine", "exercise")):
         kind = "neck" if "neck" in text or "desk" in text else "dry_eye" if "dry" in text else "general"
         calls.append(("generate_custom_eye_routine", {"strain_type": kind}))
-    if any(w in text for w in ("schedule", "optimi", "protocol")):
+    wanted = parse_protocol(text)
+    if wanted or any(w in text for w in ("schedule", "optimi", "protocol")):
         calls.append(("propose_focus_protocol", {"work_minutes": 45 if obs.get("strain", 0) < 50 else 30, "micro_break_seconds": 30,
-                                                 "rationale": "Shorter blocks when strain is higher."}))
+                                                 "rationale": "Your requested timings." if wanted else "Shorter blocks when strain is higher.",
+                                                 **wanted}))
     if any(w in text for w in ("evening", "night", "warm")):
         calls.append(("trigger_circadian_shift", {"warmth": "warm"}))
     parts = ["**Offline rule-based mode** (add a Groq or Gemini key for conversational answers)."]

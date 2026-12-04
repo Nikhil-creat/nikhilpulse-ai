@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Award, Lock } from "lucide-react";
 import DemoBanner from "@/components/DemoBanner";
+import Advisor from "@/components/Advisor";
 import { api } from "@/lib/api";
 
 type Week = { active_days: number; minutes: number | null; compliance: number | null; strain: number | null; score: number | null };
@@ -30,6 +31,7 @@ export default function InsightsPage() {
   return (
     <div className="space-y-4">
       <DemoBanner demo={data.demo} empty={!data.this_week.active_days && !data.last_week.active_days} />
+      <Advisor />
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="glass">
           <h2 className="font-semibold">Strain forecast (+{f.horizon_minutes} min)</h2>

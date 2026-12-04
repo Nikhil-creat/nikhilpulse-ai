@@ -48,6 +48,8 @@ with sync_playwright() as p:
     shot("coach")
     nav("Insights")
     page.get_by_text("Strain forecast").wait_for()
+    page.get_by_role("button", name="Generate briefing").click()
+    page.get_by_text("Offline • rules").first.wait_for()
     shot("insights", True)
     nav("Eye Lab")
     page.get_by_role("button", name="Start drill").click()

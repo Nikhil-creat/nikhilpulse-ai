@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { EDGE } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import type { Rules } from "@/lib/types";
 
@@ -49,12 +50,12 @@ export default function RulesForm() {
         <legend className="label">Active days</legend>
         <div className="flex flex-wrap gap-2 text-sm">{DAYS.map((d, i) => <label key={d} className="flex gap-1"><input type="checkbox" checked={f.active_days.includes(i)} onChange={(e) => set("active_days", e.target.checked ? [...f.active_days, i].sort() : f.active_days.filter((x) => x !== i))} />{d}</label>)}</div>
       </fieldset>
-      <label><span className="label">Smart light webhook URL</span><input type="url" className="field" placeholder="http://homeassistant.local:8123/api/webhook/…" value={f.smart_light_webhook} onChange={(e) => set("smart_light_webhook", e.target.value)} /></label>
+      <label><span className="label">Smart light webhook URL</span><input type="url" className="field" placeholder={EDGE ? "https://… (public address)" : "http://homeassistant.local:8123/api/webhook/…"} value={f.smart_light_webhook} onChange={(e) => set("smart_light_webhook", e.target.value)} /></label>
       <label><span className="label">Discord / Slack webhook</span><input type="url" className="field" placeholder="https://…" value={f.status_webhook} onChange={(e) => set("status_webhook", e.target.value)} /></label>
       <div className="space-y-1 md:col-span-2">
         {check("browser_push", "Browser notification")}
-        {check("os_notification", "OS native notification (needs daemon)")}
-        {check("pause_on_fullscreen", "Auto-pause on fullscreen media (needs daemon, Windows/Linux)")}
+        {!EDGE && check("os_notification", "OS native notification (needs daemon)")}
+        {!EDGE && check("pause_on_fullscreen", "Auto-pause on fullscreen media (needs daemon, Windows/Linux)")}
       </div>
       <button className="btn-primary md:col-span-2" disabled={!f.active_days.length}>Save & Activate Protocol</button>
     </form>

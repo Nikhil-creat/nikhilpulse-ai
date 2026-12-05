@@ -1,0 +1,92 @@
+[
+ {
+  "id": "aoa_digital_eye_strain-0",
+  "source": "AOA-CVS",
+  "title": "The 20-20-20 habit",
+  "text": "Every 20 minutes, look at something about 20 feet (6 m) away for at least 20 seconds. This relaxes the focusing muscles that stay contracted during near work."
+ },
+ {
+  "id": "aoa_digital_eye_strain-1",
+  "source": "AOA-CVS",
+  "title": "Digital eye strain symptoms",
+  "text": "Computer vision syndrome commonly presents as eye strain, headache, blurred vision, dry or irritated eyes, and neck or shoulder pain. Uncorrected vision problems make it worse, so a regular eye examination matters."
+ },
+ {
+  "id": "aoa_digital_eye_strain-2",
+  "source": "AOA-CVS",
+  "title": "Blinking and dry eye",
+  "text": "People blink noticeably less while concentrating on a screen, so the tear film evaporates and eyes feel dry or gritty. Deliberate full blinks, lubricating drops advised by a clinician, and keeping fans or AC from blowing into the face help."
+ },
+ {
+  "id": "aoa_digital_eye_strain-3",
+  "source": "AOA-CVS",
+  "title": "Eyelid twitching",
+  "text": "Intermittent eyelid twitching (myokymia) is usually harmless and is often associated with fatigue, stress, caffeine and prolonged screen use. Rest and breaks usually settle it. See an eye doctor if it lasts more than a few weeks, closes the eyelid, spreads to other face muscles, or comes with drooping, redness or discharge."
+ },
+ {
+  "id": "aoa_digital_eye_strain-4",
+  "source": "AOA-CVS",
+  "title": "When to seek urgent care",
+  "text": "Sudden vision loss, flashes of light, a shower of new floaters, severe eye pain or double vision need prompt medical attention, not a screen break."
+ },
+ {
+  "id": "circadian_light-0",
+  "source": "Circadian-Light",
+  "title": "Morning light",
+  "text": "Bright light early in the day, ideally outdoors, helps anchor the circadian rhythm and supports earlier sleep onset."
+ },
+ {
+  "id": "circadian_light-1",
+  "source": "Circadian-Light",
+  "title": "Evening light",
+  "text": "Bright and short-wavelength light in the hours before bed can delay melatonin release. Dim room lights, lower screen brightness and use warmer colour settings after sunset."
+ },
+ {
+  "id": "circadian_light-2",
+  "source": "Circadian-Light",
+  "title": "Blue light and eye damage",
+  "text": "Current evidence does not show that ordinary screen blue light damages the eye, and blue-blocking glasses have not been shown to relieve digital eye strain reliably. Warm modes are mainly about evening comfort and sleep timing."
+ },
+ {
+  "id": "circadian_light-3",
+  "source": "Circadian-Light",
+  "title": "Sleep and screen cutoff",
+  "text": "A consistent bedtime and a wind-down period without demanding screen work tend to improve sleep quality, which in turn lowers next-day eye fatigue."
+ },
+ {
+  "id": "osha_workstation-0",
+  "source": "OSHA-Workstation",
+  "title": "Monitor placement",
+  "text": "Place the screen directly in front of you, roughly an arm's length away (about 50 to 100 cm), with the top line of text at or slightly below eye level."
+ },
+ {
+  "id": "osha_workstation-1",
+  "source": "OSHA-Workstation",
+  "title": "Neck and back posture",
+  "text": "Keep the head balanced over the torso, shoulders relaxed, elbows close to the body and bent around 90 degrees, lower back supported and feet flat. Forward head posture raises the load on neck muscles."
+ },
+ {
+  "id": "osha_workstation-2",
+  "source": "OSHA-Workstation",
+  "title": "Lighting and glare",
+  "text": "Position the screen at right angles to windows, use blinds, and avoid bright light sources behind or in front of the display. Match screen brightness to the room."
+ },
+ {
+  "id": "osha_workstation-3",
+  "source": "OSHA-Workstation",
+  "title": "Desk mobility routine",
+  "text": "Chin tucks, shoulder blade squeezes, gentle side neck stretches, wrist extensions and standing up for a short walk reduce static muscle load. Stretches should never be forced or painful."
+ },
+ {
+  "id": "iso9241_breaks-0",
+  "source": "ISO-9241",
+  "title": "Work breaks and task design",
+  "text": "ISO 9241 ergonomic guidance favours varying tasks and taking short, frequent pauses during display work, instead of rare long ones, with user control over pace."
+ },
+ {
+  "id": "iso9241_breaks-1",
+  "source": "ISO-9241",
+  "title": "Display legibility",
+  "text": "Use text large enough to read comfortably at your normal viewing distance, with good contrast and no flicker or reflections. Zoom in instead of leaning toward the screen."
+ }
+]

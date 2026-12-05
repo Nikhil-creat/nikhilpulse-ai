@@ -1,4 +1,5 @@
 "use client";
+import { EDGE } from "@/lib/api";
 import NeuroCore from "@/components/NeuroCore";
 import RulesForm from "@/components/RulesForm";
 import DemoBanner from "@/components/DemoBanner";
@@ -46,7 +47,7 @@ export default function CommandCenter() {
               <thead className="text-slate-400"><tr><th>App</th><th>Window</th><th>Category</th><th className="text-right">Time</th></tr></thead>
               <tbody>{data.apps.map((a, i) => <tr key={i} className="border-t border-white/5"><td className="py-1 pr-2">{a.app}</td><td className="max-w-40 truncate pr-2">{a.title}</td><td className="pr-2 text-accent">{a.category}</td><td className="readout text-right">{hms(a.seconds)}</td></tr>)}</tbody>
             </table></div>
-          ) : <p className="text-sm text-slate-400">No activity yet. Run the OS daemon (footer link) to stream active windows.</p>}
+          ) : <p className="text-sm text-slate-400">{EDGE ? "App tracking needs the self-hosted version with the OS daemon." : "No activity yet. Run the OS daemon (footer link) to stream active windows."}</p>}
         </section>
       </div>
     </div>

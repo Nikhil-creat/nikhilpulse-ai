@@ -4,6 +4,10 @@
 
 Privacy-first screen-on time, eye-health and ergonomics platform. Wellness tool, not a medical device.
 
+## Deploy on Cloudflare
+
+A TypeScript edge version in `edge/` runs on Workers, D1, KV, Durable Objects and Workers AI. See [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+
 ## Launch (Docker)
 ```sh
 ./setup.sh          # creates .env with random secrets, fetches the face model, builds, starts

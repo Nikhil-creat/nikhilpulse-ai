@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { api, ApiError, tokens, WS } from "./api";
+import { api, ApiError, EDGE, tokens, wsBase } from "./api";
 import { dequeue, enqueue, queued } from "./queue";
 import { chime } from "./audio";
 import type { Rules, Timer, Vision } from "./types";
@@ -22,7 +22,7 @@ let alerts: WebSocket | null = null;
 
 const socket = (path: string) => {
   const t = tokens();
-  return new WebSocket(WS + path, t ? ["bearer", t.access_token] : undefined);
+  return new WebSocket(wsBase() + path, t ? ["bearer", t.access_token] : undefined);
 };
 
 function notify(title: string, body: string) {
@@ -68,7 +68,7 @@ export const useStore = create<State>((set, get) => ({
     const openTelemetry = () => {
       if (!alive) return;
       const ws = (telemetry = socket("/ws/telemetry"));
-      ws.onopen = () => { set({ online: true }); void flush().then(get().refresh); };
+      ws.onopen = () => { set({ online: true }); get().send({ type: "ping", t: performance.now() }); void flush().then(get().refresh); };
       ws.onmessage = (ev) => {
         const m = JSON.parse(ev.data);
         if (m.type === "timer") set({ timer: m.timer, receivedAt: Date.now(), ...("daemon" in m ? { daemon: m.daemon } : {}) });
@@ -99,12 +99,23 @@ export const useStore = create<State>((set, get) => ({
     };
 
     void get().refresh().then(() => { if (!get().needsLogin) { openTelemetry(); openAlerts(); } });
-    const ping = setInterval(() => get().send({ type: "ping", t: performance.now() }), 5000);
+    const ping = setInterval(() => get().send({ type: "ping", t: performance.now() }), EDGE ? 15000 : 5000);
     const slow = setInterval(() => void get().refresh(), 30000);
     // Offline fallback: keep counting locally so reminders still fire without the backend.
     const local = setInterval(() => {
       const { online, timer } = get();
-      if (online || !timer) return;
+      if (!timer) return;
+      if (online) {
+        // The Python backend pushes every second. The edge syncs less often, so count between syncs here.
+        if (!EDGE) return;
+        if (timer.on_break) {
+          if (timer.break_left > 1) set({ timer: { ...timer, break_left: timer.break_left - 1 }, receivedAt: Date.now() });
+          else if (timer.break_left === 1) get().send({ type: "ping", t: performance.now() }); // the server decides when a break is over
+        } else if (timer.running && !timer.away && !timer.idle) {
+          set({ timer: { ...timer, continuous: timer.continuous + 1, next_break_in: Math.max(0, timer.next_break_in - 1) }, receivedAt: Date.now() });
+        }
+        return;
+      }
       if (timer.on_break) set({ timer: { ...timer, break_left: Math.max(0, timer.break_left - 1) }, receivedAt: Date.now() });
       else if (timer.running) {
         const left = Math.max(0, timer.next_break_in - 1);

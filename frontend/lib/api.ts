@@ -1,5 +1,7 @@
-export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-export const WS = API.replace(/^http/, "ws");
+export const EDGE = process.env.NEXT_PUBLIC_EDGE === "1";
+// On Cloudflare the Worker serves both the site and the API, so requests are same-origin.
+export const API = EDGE ? "" : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const wsBase = () => (API || location.origin).replace(/^http/, "ws");
 
 export function tokens(): { access_token: string; refresh_token: string } | null {
   try { return JSON.parse(localStorage.getItem("np_tokens") || "null"); } catch { return null; }
@@ -12,10 +14,28 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
+let guest: Promise<void> | null = null;
+/** Edge deployment has no sign-up: each browser gets its own signed guest session. */
+function ensureSession() {
+  if (!EDGE || tokens()) return Promise.resolve();
+  return (guest ??= fetch("/api/session", { method: "POST" })
+    .then(async (r) => {
+      const body = await r.json();
+      if (!r.ok) throw new ApiError(r.status, body.detail ?? r.statusText);
+      setTokens(body);
+    })
+    .finally(() => { guest = null; }));
+}
+
 async function raw(path: string, init: RequestInit = {}, retry = true): Promise<Response> {
+  await ensureSession();
   const t = tokens();
   const headers: Record<string, string> = { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(t ? { Authorization: `Bearer ${t.access_token}` } : {}) };
   const res = await fetch(API + path, { ...init, headers });
+  if (res.status === 401 && retry && t && EDGE) {
+    if (tokens()?.access_token === t.access_token) setTokens(null);
+    return raw(path, init, false);
+  }
   if (res.status === 401 && retry && t) {
     const r = await fetch(API + "/api/auth/refresh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: t.refresh_token }) });
     if (r.ok) { setTokens(await r.json()); return raw(path, init, false); }

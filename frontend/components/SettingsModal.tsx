@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
-import { api, ApiError, setTokens, tokens } from "@/lib/api";
+import { api, ApiError, EDGE, setTokens, tokens } from "@/lib/api";
 import { useStore } from "@/lib/store";
 
 type Stored = Record<string, { saved: boolean; model: string; pinned: boolean }>;
@@ -42,13 +42,14 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   useEffect(reload, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Modal title="API & Profile" onClose={onClose} side>
+      {EDGE && <p className="mb-4 text-xs text-slate-400">The coach already works with built-in Workers AI. Keys are optional, stored encrypted, and only used for your own requests.</p>}
       <Provider id="groq" label="GROQ_API_KEY" stored={stored.groq} reload={reload} />
       <Provider id="gemini" label="GEMINI_API_KEY" stored={stored.gemini} reload={reload} />
       <h3 className="label mt-6">Data sovereignty</h3>
       <div className="flex flex-wrap gap-2">
         <button className="btn" onClick={() => api.download("/api/export/json", "nikhilpulse_data.json").catch((e) => say(e.message))}>Export All My Data (JSON)</button>
         <button className="btn !border-red-500/60 text-red-300" onClick={async () => { if (!confirm) return setConfirm(true); try { await api.send("DELETE", "/api/data"); say("Telemetry purged"); await refresh(); } catch (e) { say((e as Error).message); } setConfirm(false); }}>{confirm ? "Click again to purge" : "Purge All Telemetry"}</button>
-        {tokens() && <button className="btn" onClick={() => { setTokens(null); location.reload(); }}>Log out</button>}
+        {!EDGE && tokens() && <button className="btn" onClick={() => { setTokens(null); location.reload(); }}>Log out</button>}
       </div>
     </Modal>
   );

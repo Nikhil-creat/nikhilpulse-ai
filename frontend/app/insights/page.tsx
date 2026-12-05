@@ -1,4 +1,5 @@
 "use client";
+import { EDGE } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { Award, Lock } from "lucide-react";
 import DemoBanner from "@/components/DemoBanner";
@@ -65,7 +66,7 @@ export default function InsightsPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="glass">
           <h2 className="mb-2 font-semibold">Where the time went</h2>
-          {data.categories.length ? data.categories.map((c) => <div key={c.category} className="mb-2 text-sm"><div className="flex justify-between"><span>{c.category}</span><span className="readout">{c.minutes} min</span></div><div className="h-1.5 rounded bg-white/10"><div className="h-full rounded bg-accent" style={{ width: `${(c.minutes / max) * 100}%` }} /></div></div>) : <p className="text-sm text-slate-400">Run the OS daemon to collect this.</p>}
+          {data.categories.length ? data.categories.map((c) => <div key={c.category} className="mb-2 text-sm"><div className="flex justify-between"><span>{c.category}</span><span className="readout">{c.minutes} min</span></div><div className="h-1.5 rounded bg-white/10"><div className="h-full rounded bg-accent" style={{ width: `${(c.minutes / max) * 100}%` }} /></div></div>) : <p className="text-sm text-slate-400">{EDGE ? "Needs the self-hosted version with the OS daemon." : "Run the OS daemon to collect this."}</p>}
         </section>
         <section className="glass">
           <h2 className="mb-2 font-semibold">Unusual days</h2>

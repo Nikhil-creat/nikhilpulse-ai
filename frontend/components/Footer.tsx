@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
-import { API, api } from "@/lib/api";
+import { API, EDGE, api } from "@/lib/api";
 import { useStore } from "@/lib/store";
 
 type Chunk = { id: string; source: string; title: string; text: string };
@@ -20,15 +20,15 @@ export default function Footer({ help, setHelp }: { help: boolean; setHelp: (v: 
       <div className="readout mx-auto grid max-w-7xl gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <span>API: {online ? `Online ${rtt ?? "…"} ms` : "Offline"}</span>
         <span>AI Engine: {engine}</span>
-        <span>DB: {health?.db ?? "?"} | Redis: {health?.redis ?? "?"} | Celery: {health?.celery ?? "?"}</span>
+        <span>{EDGE ? `DB: ${health?.db ?? "?"} | Timers: Durable Objects | Search: ${health?.rag ?? "?"}` : `DB: ${health?.db ?? "?"} | Redis: ${health?.redis ?? "?"} | Celery: ${health?.celery ?? "?"}`}</span>
         <span>Privacy Shield: Local CNN Edge Inference • Zero Video Cloud Upload</span>
       </div>
       <div className="mx-auto mt-3 flex max-w-7xl flex-wrap gap-4 border-t border-white/5 pt-3">
         <button className="cursor-pointer hover:text-accent" onClick={() => setHelp(true)}>Keyboard Shortcuts (?)</button>
-        <a className="hover:text-accent" href={`${API}/docs`} target="_blank" rel="noreferrer">Swagger API Docs</a>
+        {!EDGE && <a className="hover:text-accent" href={`${API}/docs`} target="_blank" rel="noreferrer">Swagger API Docs</a>}
         <button className="cursor-pointer hover:text-accent" onClick={() => api.get<Chunk[]>("/api/knowledge").then(setGuide).catch(() => useStore.getState().say("Backend unreachable"))}>Clinical Ergonomic Guidelines</button>
-        <a className="hover:text-accent" href="/nikhilpulse_daemon.py" download>OS Daemon Download</a>
-        <span>System Version v4.0.0</span>
+        {!EDGE && <a className="hover:text-accent" href="/nikhilpulse_daemon.py" download>OS Daemon Download</a>}
+        <span>System Version v4.2.0{EDGE && " • Cloudflare edge"}</span>
       </div>
       {help && <Modal title="Keyboard shortcuts" onClose={() => setHelp(false)}>{KEYS.map(([k, d]) => <div key={k} className="flex justify-between border-b border-white/5 py-1 text-sm"><kbd className="readout text-accent">{k}</kbd><span>{d}</span></div>)}</Modal>}
       {guide && <Modal title="Ergonomic guidelines" onClose={() => setGuide(null)}>

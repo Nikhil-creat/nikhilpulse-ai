@@ -30,7 +30,7 @@ export default function Navbar({ shield, audio, onShield, onAudio, onSettings, o
           <div className="min-w-0">
             <div className="font-semibold tracking-[0.2em]">NIKHIL<span className="text-accent">PULSE</span></div>
             <div className="truncate text-[11px] text-slate-400">
-              Vision {cameraOn ? "Active" : "Off"} · Agents {engine.startsWith("Offline") ? "Offline rules" : engine.split(" ")[0]} · {daemon ? "Daemon linked" : "Web-only"}{!online && " · Reconnecting"}
+              Vision {cameraOn ? "Active" : "Off"} · Agents {engine.startsWith("Offline") ? "Offline rules" : engine.split(" •")[0]} · {daemon ? "Daemon linked" : "Web-only"}{!online && " · Reconnecting"}
             </div>
           </div>
         </div>
